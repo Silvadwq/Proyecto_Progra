@@ -1,0 +1,448 @@
+ALGORITMO COMPUTACIONAL Y PLAN DE PRUEBAS
+Sistema de apoyo a la decision para semaforos (VIALERT)
+
+Diego Yael Silva Medina A01649786
+Martin Alejandro Mosquera Montufar A01985797
+Jose Manuel Ramirez Viveros A01649926
+
+TC1038.616
+23/11/2026
+
+Este documento se entrega previo a la construccion completa del programa. Contiene el
+algoritmo de cada seccion en lenguaje natural, como se piensa responder cada una de las
+preguntas planteadas en la Entrega 1, y el plan de pruebas que se usara para validar el
+programa conforme se vaya construyendo.
+
+
+====================================================================
+PARTE 1 - ALGORITMO COMPUTACIONAL (LENGUAJE NATURAL)
+====================================================================
+
+A continuacion se describe, seccion por seccion, el algoritmo que seguira el programa.
+Cada seccion corresponde a una parte independiente del sistema.
+
+
+SECCION 1 - CARGA Y PREPARACION DE LOS DATOS
+
+1. Abrir el archivo trafico_5_cruces_2024Q1.csv.
+2. Crear una lista vacia que funcionara como la base de datos del programa (una matriz:
+   lista de listas).
+3. Leer el archivo fila por fila. Para cada fila:
+   3.1 Tomar los valores de hora, dia de la semana, cruce, vehiculos, velocidad
+       promedio, accidentes, precipitacion, visibilidad y clima.
+   3.2 Intentar convertir cada valor numerico a su tipo correspondiente (entero o
+       decimal).
+   3.3 Si alguna conversion falla o falta un dato, descartar esa fila, avisar que no
+       se pudo cargar y continuar con la siguiente fila sin detener el programa.
+   3.4 Si la fila es valida, agregarla como una nueva lista dentro de la matriz
+       principal.
+4. Cuando se terminen de leer todas las filas, devolver la matriz completa.
+5. Fin.
+
+
+SECCION 2 - PANTALLA DE BIENVENIDA Y MENU PRINCIPAL
+
+1. Al iniciar el programa, mostrar una pantalla de bienvenida que explique en pocas
+   lineas que hace el sistema, que papel juega la persona que lo usa y que tipo de
+   datos le va a pedir.
+2. Esperar a que la persona presione Enter para continuar.
+3. Dibujar un menu con cuatro opciones:
+   1) Informe actual (alertas y graficas)
+   2) Prediccion de las proximas horas
+   3) Registrar una observacion
+   4) Salir
+4. Pedir un numero del 1 al 4.
+5. Si el numero no esta entre esas cuatro opciones, mostrar un mensaje de error y
+   volver a preguntar.
+6. Devolver la opcion elegida.
+7. Fin.
+
+
+SECCION 3 - VALIDACION DE LOS DATOS DE ENTRADA
+
+1. Cada vez que el programa pide un dato a la persona, revisar que el valor este
+   dentro de un rango permitido:
+   - Visibilidad: entre 0 y 15 km.
+   - Precipitacion: entre 0 y 50 mm.
+   - Numero de coches y velocidad: no pueden ser negativos.
+   - Hora: entre 0 y 23.
+   - Dia de la semana: entre 0 (lunes) y 6 (domingo).
+   - Cruce: un numero que corresponda a uno de los 5 cruces de la lista.
+   - Clima: un numero que corresponda a uno de los climas de la lista.
+2. Si el valor ingresado no cumple el rango, mostrar un mensaje indicando el rango
+   valido y volver a pedir el dato.
+3. Repetir el paso 2 hasta que el valor sea valido.
+4. Devolver el valor ya validado (en el caso de cruce y clima, devolver el nombre
+   correspondiente de la lista, no solo el numero).
+5. Fin.
+
+
+SECCION 4 - ENTRENAMIENTO DEL MODELO DE PREDICCION
+
+1. Leer nuevamente el archivo de datos, esta vez con una herramienta que facilite el
+   manejo de tablas.
+2. Convertir la hora, el dia de la semana y el clima en columnas de 0 y 1 (una por
+   cada categoria), para que puedan usarse en una formula numerica.
+3. Separar el 80% de las filas para entrenar el modelo y el 20% restante para
+   probarlo.
+4. Construir una formula que relacione el numero de vehiculos con la lluvia, la hora,
+   el dia y el clima.
+5. Ajustar un modelo de regresion lineal con esa formula usando las filas de
+   entrenamiento.
+6. Calcular que tanto se equivoca el modelo en promedio (desviacion de los errores).
+7. Devolver el modelo ya entrenado y esa desviacion.
+8. Fin.
+
+
+SECCION 5 - CALCULO DE VALORES ESPERADOS CON EL MODELO
+
+1. Partir del valor base que entrega el modelo (el caso de referencia: hora 0, lunes,
+   sin lluvia, clima parcialmente nublado).
+2. Sumarle el efecto de la lluvia, multiplicando los milimetros de lluvia por el peso
+   que el modelo le asigna a esa variable.
+3. Si la hora no es la de referencia, sumar el ajuste que corresponde a esa hora.
+4. Si el dia no es el de referencia, sumar el ajuste que corresponde a ese dia.
+5. Si el clima no es el de referencia, sumar el ajuste que corresponde a ese clima.
+6. Devolver el total: el numero de vehiculos que el modelo espera para esas
+   condiciones.
+7. Fin.
+
+
+SECCION 6 - CALCULO DE PROMEDIOS HISTORICOS (CLIMA Y TRAFICO)
+
+1. Recorrer toda la base de datos.
+2. Por cada fila cuya hora y cruce coincidan con los que se estan consultando, sumar
+   su visibilidad, su precipitacion, su numero de vehiculos y su velocidad, y contar
+   cuantas filas coincidieron.
+3. Dividir cada suma entre el numero de filas encontradas para obtener el promedio.
+4. Devolver los promedios: visibilidad y precipitacion por un lado, vehiculos y
+   velocidad por otro. Estos promedios representan "lo que es normal" en ese cruce a
+   esa hora.
+5. Fin.
+
+
+SECCION 7 - EVALUACION DE ALERTAS (INFORME ACTUAL)
+
+1. Pedir a la persona los datos actuales de la carretera: visibilidad, lluvia,
+   numero de coches, velocidad, hora, dia, cruce y clima (todos validados segun la
+   Seccion 3).
+2. Obtener el promedio historico de ese cruce y esa hora (Seccion 6) y el valor
+   esperado segun el modelo (Seccion 5).
+3. Iniciar un contador de alerta en cero.
+4. Comparar la visibilidad actual contra el promedio historico. Si es menor, sumar
+   un punto de alerta y avisar que hay mas niebla de lo normal.
+5. Comparar la lluvia actual contra el promedio historico. Si es mayor, sumar un
+   punto de alerta y avisar que esta lloviendo mas de lo normal.
+6. Comparar el numero de coches y la velocidad actuales contra el promedio. Si hay
+   mas coches y van mas lento que lo usual, sumar un punto de alerta y recomendar
+   extender el tiempo de luz verde.
+7. Comparar el numero de coches actual contra lo que predice el modelo mas o menos
+   dos veces su margen de error:
+   - Si esta muy por arriba, sumar un punto de alerta y avisar de congestion
+     anormal.
+   - Si esta muy por abajo, avisar de una posible falla del sensor y recomendar
+     mantener el horario fijo mientras se revisa (este caso no suma al contador,
+     porque el dato no es confiable).
+   - Si esta dentro de lo esperado, indicar que el trafico es normal.
+8. Sumar un punto de alerta por cada observacion que el operador haya registrado
+   antes en la Seccion 8, y mostrar cada una.
+9. Segun el total de puntos de alerta, mostrar una recomendacion final: desde
+   mantener el horario habitual hasta ajustes cada vez mayores en los tiempos del
+   semaforo.
+10. Devolver el nivel de alerta total.
+11. Fin.
+
+
+SECCION 8 - PREDICCION DEL TRAFICO EN LAS PROXIMAS HORAS
+
+1. Pedir la hora de inicio, el dia, el cruce y el clima que se espera.
+2. Calcular la hora final como la hora de inicio mas una hora, sin pasar de las 23.
+3. Para cada hora dentro de ese rango:
+   3.1 Calcular la lluvia promedio historica de ese cruce y esa hora (Seccion 6).
+   3.2 Calcular el promedio historico de vehiculos de esa hora (Seccion 6).
+   3.3 Calcular el valor esperado segun el modelo para esa hora (Seccion 5).
+   3.4 Comparar el valor esperado contra el promedio historico y mostrar si se
+       espera mas trafico de lo usual o trafico normal.
+   3.5 Sumar el valor esperado a un total acumulado.
+4. Al terminar el rango de horas, mostrar el total acumulado de vehiculos esperados.
+5. Fin.
+
+
+SECCION 9 - REGISTRO DE OBSERVACIONES DEL OPERADOR
+
+1. Pedir a la persona que describa lo que observo (por ejemplo, un accidente o un
+   semaforo descompuesto).
+2. Si no escribe nada, pedir el dato de nuevo hasta que escriba algo.
+3. Agregar el mensaje a una lista de observaciones que se mantiene mientras el
+   programa este abierto.
+4. Confirmar que se registro y mostrar cuantas observaciones lleva acumuladas.
+5. Estas observaciones se usaran la proxima vez que se evalue el informe actual
+   (Seccion 7, paso 8).
+6. Fin.
+
+
+SECCION 10 - GENERACION DE GRAFICAS
+
+1. Grafica de perfil por hora:
+   1.1 Calcular el promedio historico de vehiculos del cruce elegido para cada una
+       de las 24 horas del dia.
+   1.2 Dibujar una linea con esos 24 promedios.
+   1.3 Marcar con un punto de otro color la lectura actual que dio la persona, para
+       comparar visualmente contra lo normal.
+2. Grafica de volumen contra velocidad:
+   2.1 Recorrer la base de datos y separar las filas del cruce elegido en dos
+       grupos: las que tuvieron un accidente y las que no.
+   2.2 Dibujar un punto por cada fila, usando el numero de vehiculos y la velocidad
+       como coordenadas.
+   2.3 Usar un color distinto para las horas con accidente, de modo que se pueda ver
+       si los accidentes se concentran en cierta combinacion de volumen y
+       velocidad.
+3. Mostrar las dos graficas en pantalla al mismo tiempo.
+4. Fin.
+
+
+SECCION 11 - PROGRAMA PRINCIPAL (CONTROL DEL MENU)
+
+1. Mostrar la pantalla de bienvenida (Seccion 2).
+2. Cargar la base de datos (Seccion 1) y entrenar el modelo (Seccion 4). Esto se hace
+   una sola vez al iniciar.
+3. Crear una lista vacia para las observaciones del operador.
+4. Repetir mientras la persona no elija salir:
+   4.1 Mostrar el menu y leer la opcion (Seccion 2).
+   4.2 Si elige "1", ejecutar la Seccion 7 (alertas) y la Seccion 10 (graficas).
+   4.3 Si elige "2", ejecutar la Seccion 8 (prediccion).
+   4.4 Si elige "3", ejecutar la Seccion 9 (registrar observacion).
+   4.5 Si elige "4", mostrar un mensaje de despedida y terminar el ciclo.
+5. Fin del programa.
+
+
+====================================================================
+PARTE 2 - RESPUESTA A LAS PREGUNTAS DE LA ENTREGA 1
+====================================================================
+
+A continuacion se explica como el algoritmo descrito en la Parte 1 responde cada una
+de las seis preguntas planteadas en la primera entrega. En dos de ellas el alcance se
+ajusto respecto a la idea original, y se explica por que.
+
+PREGUNTA 1
+En que cruces, franjas horarias y dias se concentran los accidentes?
+
+Como se responde: el dato de accidentes (0 o 1 por hora) se usa directamente en la
+Seccion 10, grafica de volumen contra velocidad, donde se marcan en otro color las
+horas de un cruce especifico en las que hubo accidente. Esto permite ver, cruce por
+cruce, en que combinacion de trafico y velocidad se concentran los accidentes.
+
+Ajuste respecto al plan original: en la Entrega 1 se planeaba un conteo agrupado y un
+mapa de calor hora x dia para los 5 cruces a la vez. En la version final se prefirio
+enfocar el programa en decisiones en el momento, cruce por cruce, en vez de un reporte
+agregado de todos los cruces. El mapa de calor general no se incluyo en esta version.
+
+
+PREGUNTA 2
+Cambia la tasa de accidentes por cada mil vehiculos con lluvia o poca visibilidad?
+
+Como se responde: en vez de calcular la tasa explicita (accidentes entre vehiculos por
+mil), el sistema compara la visibilidad y la lluvia actuales contra el promedio
+historico de ese cruce y esa hora (Seccion 7, pasos 4 y 5), y emite una alerta cuando
+las condiciones son peores de lo normal. Esto cumple el mismo proposito practico de la
+pregunta original (avisar cuando el clima empeora el riesgo) sin necesitar calcular la
+tasa como un indicador aparte.
+
+Ajuste respecto al plan original: se simplifico de un analisis comparativo con tasas
+por condicion a una alerta directa basada en el promedio historico, que es mas facil
+de accionar por el operador en tiempo real.
+
+
+PREGUNTA 3
+Que relacion tienen el volumen y la velocidad con los accidentes?
+
+Como se responde: directamente con la grafica de dispersion de la Seccion 10 (volumen
+contra velocidad, accidentes marcados en otro color). Esta pregunta se responde tal
+como se planteo en la Entrega 1.
+
+
+PREGUNTA 4
+Como distinguir una hora pico normal de una situacion anormal en cada cruce?
+
+Como se responde: con dos referencias independientes, calculadas en las Secciones 5 y
+6. La primera es el promedio historico de ese cruce a esa hora (lo que normalmente
+ocurre ahi). La segunda es la prediccion del modelo de regresion, que ademas toma en
+cuenta el dia de la semana, la lluvia y el clima. Si la lectura actual se aleja mucho
+de ambas referencias (mas de dos veces el margen de error del modelo), se considera
+una situacion anormal en vez de una simple hora pico.
+
+
+PREGUNTA 5
+Que debe hacer el sistema si faltan lecturas o un sensor reporta valores fuera de
+rango?
+
+Como se responde: hay dos mecanismos distintos segun de donde venga el dato.
+  - Al cargar el archivo historico (Seccion 1), cualquier fila con un dato faltante o
+    mal formateado se descarta automaticamente y el programa sigue cargando el
+    resto, sin detenerse.
+  - Cuando el dato lo escribe la persona que opera el sistema (Secciones 3, 7, 8 y
+    9), el programa no lo acepta si esta fuera de rango y lo vuelve a pedir hasta
+    que sea valido.
+
+Limite identificado para esta version: si para una combinacion de cruce y hora no
+existiera ninguna lectura historica (por ejemplo, un sensor que nunca reporto en ese
+horario), el calculo de promedios de la Seccion 6 no tendria con que dividir. En el
+dataset actual esto no ocurre, porque hay registros de las 24 horas en los 5 cruces,
+pero se deja anotado como un caso a vigilar si el dataset cambiara.
+
+
+PREGUNTA 6
+Cuando conviene recomendar un ajuste de semaforo y que datos lo justifican?
+
+Como se responde: la Seccion 7 combina en un solo contador de alerta las cinco
+senales descritas ahi (niebla, lluvia, congestion real, comparacion contra el
+modelo y observaciones del operador). Entre mas señales se activen, mayor es el
+nivel de alerta, y ese nivel es el que decide la recomendacion final para el
+semaforo. Cada recomendacion queda justificada por los mensajes que se imprimen
+antes, que indican exactamente que condicion la disparo.
+
+
+====================================================================
+PARTE 3 - PLAN DE PRUEBAS PREVIO A LA CONSTRUCCION
+====================================================================
+
+Este plan se escribe antes de terminar de construir el programa, por lo que describe
+el resultado que SE ESPERA de cada seccion una vez implementada. Sera la referencia
+para validar el programa conforme se vaya construyendo.
+
+
+3.1 CARGA Y PREPARACION DE LOS DATOS
+
+Caso 1: Archivo con todas las filas completas y bien formateadas.
+Entrada: trafico_5_cruces_2024Q1.csv tal como esta.
+Resultado esperado: una matriz con una fila por cada registro del archivo, sin
+mensajes de error.
+
+Caso 2: Una fila con un campo vacio o con texto donde se espera un numero.
+Entrada: una fila del CSV con, por ejemplo, la velocidad en blanco.
+Resultado esperado: esa fila se descarta, se avisa que no se pudo cargar, y el
+programa continua con el resto de las filas.
+
+Caso 3: El archivo CSV no se encuentra en la carpeta.
+Entrada: ejecutar el programa desde una carpeta distinta a la del CSV.
+Resultado esperado: el programa debe avisar que no encontro el archivo en vez de
+cerrarse sin explicacion.
+
+
+3.2 VALIDACION DE DATOS DE ENTRADA
+
+Caso 1: Un valor numerico fuera de su rango (por ejemplo, visibilidad de 20 km).
+Resultado esperado: se muestra el rango valido y se vuelve a pedir el dato, sin
+avanzar hasta recibir un valor correcto.
+
+Caso 2: Un valor justo en el limite del rango (por ejemplo, hora 0 o hora 23).
+Resultado esperado: se acepta sin volver a preguntar, porque los limites son
+valores validos.
+
+Caso 3: Un numero de cruce o de clima que no existe en la lista (por ejemplo, 9).
+Resultado esperado: se rechaza y se vuelve a pedir, mostrando de nuevo cuantas
+opciones hay disponibles.
+
+Caso 4: El usuario escribe letras donde se espera un numero.
+Resultado esperado: el programa debe avisar que el dato no es valido en vez de
+detenerse de forma abrupta.
+
+
+3.3 MODELO DE PREDICCION
+
+Caso 1: Entrenar el modelo con el dataset completo.
+Resultado esperado: el modelo se entrena sin errores y devuelve un numero de
+desviacion razonable (un margen de error que tenga sentido frente a la escala de
+vehiculos por hora, que va de 0 a 260).
+
+Caso 2: Calcular el valor esperado para la hora y el dia de referencia (hora 0,
+lunes, sin lluvia, clima parcialmente nublado).
+Resultado esperado: el valor devuelto es igual al valor base del modelo, porque
+ningun ajuste adicional se le suma.
+
+Caso 3: Calcular el valor esperado para una hora, dia y clima distintos de los de
+referencia.
+Resultado esperado: el valor devuelto incluye el ajuste correspondiente a la hora, al
+dia y al clima elegidos, ademas del ajuste por la lluvia.
+
+
+3.4 PROMEDIOS HISTORICOS
+
+Caso 1: Pedir el promedio de un cruce y una hora con muchas lecturas en el archivo.
+Resultado esperado: se devuelve un promedio de visibilidad, lluvia, vehiculos y
+velocidad, coherente con los rangos del dataset.
+
+Caso 2: Pedir el promedio de una combinacion de cruce y hora sin ninguna lectura.
+Resultado esperado: el programa debe avisarlo en vez de intentar dividir entre cero.
+
+
+3.5 EVALUACION DE ALERTAS (OPCION 1)
+
+Caso 1: Condiciones normales, sin ninguna condicion fuera de lo esperado.
+Resultado esperado: nivel de alerta en cero y recomendacion de mantener el horario
+habitual del semaforo.
+
+Caso 2: Visibilidad baja y lluvia por encima del promedio al mismo tiempo.
+Resultado esperado: dos puntos de alerta, un mensaje por cada condicion, y una
+recomendacion mas fuerte que en el caso de condiciones normales.
+
+Caso 3: Mas coches de lo usual y velocidad menor a la usual.
+Resultado esperado: se detecta como congestion real, se suma al nivel de alerta y se
+recomienda ajustar el tiempo de luz verde.
+
+Caso 4: Numero de coches muy por debajo de lo que predice el modelo.
+Resultado esperado: se marca como posible falla del sensor, se recomienda mantener el
+horario fijo y revisar el sensor, y esta condicion no suma al nivel de alerta porque
+el dato no es confiable.
+
+Caso 5: Con una o mas observaciones registradas previamente por el operador.
+Resultado esperado: cada observacion se muestra y suma un punto al nivel de alerta
+final.
+
+
+3.6 PREDICCION DE LAS PROXIMAS HORAS (OPCION 2)
+
+Caso 1: Hora de inicio en un valor intermedio del dia (por ejemplo, las 8:00).
+Resultado esperado: informe de dos horas (la actual y la siguiente) con el numero de
+vehiculos esperado en cada una y el total acumulado.
+
+Caso 2: Hora de inicio en el limite superior (23:00).
+Resultado esperado: el informe solo cubre esa hora, porque no existe la hora 24.
+
+
+3.7 REGISTRO DE OBSERVACIONES (OPCION 3)
+
+Caso 1: El operador intenta dejar el mensaje vacio.
+Resultado esperado: se rechaza y se vuelve a pedir el mensaje hasta que escriba algo.
+
+Caso 2: El operador registra un mensaje valido.
+Resultado esperado: se confirma el registro, se actualiza el contador de
+observaciones, y ese mensaje aparece la proxima vez que se evalue el informe actual.
+
+
+3.8 GRAFICAS
+
+Caso 1: Generar la grafica de perfil por hora de un cruce.
+Resultado esperado: una curva de 24 puntos (una por hora) con la lectura actual
+marcada en un color distinto.
+
+Caso 2: Generar la grafica de volumen contra velocidad de un cruce.
+Resultado esperado: un punto por cada hora registrada de ese cruce, con las horas que
+tuvieron accidente en un color distinto a las que no.
+
+Caso 3: Mostrar las dos graficas juntas.
+Resultado esperado: las dos ventanas se abren al mismo tiempo, no una despues de que
+se cierre la otra.
+
+
+3.9 MENU Y CONTROL GENERAL
+
+Caso 1: Elegir una opcion valida (1, 2, 3 o 4).
+Resultado esperado: el programa ejecuta la seccion correspondiente.
+
+Caso 2: Elegir una opcion invalida (letras o un numero fuera de 1-4).
+Resultado esperado: se muestra un mensaje de error y se vuelve a mostrar el menu, sin
+cerrar el programa.
+
+Caso 3: Elegir la opcion de salir.
+Resultado esperado: se muestra un mensaje de despedida y el programa termina.

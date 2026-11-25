@@ -24,13 +24,11 @@ def cargar_datos():
             for row in csv.DictReader(f):
                 try:
                     datos = [
-                        row['fecha'],
                         int(row['hora']),
                         int(row['dia_semana']),
                         row['cruce'],
                         int(row['vehiculos']),
                         float(row['velocidad_prom']),
-                        float(row['ocupacion']),
                         int(row['accidentes']),
                         float(row['precipitacion_mm']),
                         float(row['visibilidad_km']),

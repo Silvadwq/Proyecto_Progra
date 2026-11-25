@@ -19,13 +19,11 @@ def cargar_datos():#Cargamos la base de datos
             for row in csv.DictReader(f):
                 try:
                     datos = [
-                        row['fecha'],
                         int(row['hora']),
                         int(row['dia_semana']),
                         row['cruce'],
                         int(row['vehiculos']),
                         float(row['velocidad_prom']),
-                        float(row['ocupacion']),
                         int(row['accidentes']),
                         float(row['precipitacion_mm']),
                         float(row['visibilidad_km']),
@@ -305,7 +303,7 @@ def main():
     DIAS=dias = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"]
 
     
-    print("Este programa en base a una base de datos permite a un semaforo tomar decisiones")
+    print("Este programa en base a una base de datos permite a un semaforo tomar decisiones, predecir el tráfico y recibir mensajes de cualqueir usuario")
     #Cargamos la base de datos y el modelo
     print("Cargando la base de datos...")
     Base_de_Datos = cargar_datos()
