@@ -147,15 +147,17 @@ def esperado(modelo, hora, dia, lluvia, clima):  # Funcion para predecir valores
 ############################### Fin modelo #######################
 
 ########################### Promedios y cosas ####################################
-def clima_adverso(Base_de_Datos, hora, cruce):  # Funcion para sacar el promedio de la precipitacion y la visibilidad
+def clima_adverso(Base_de_Datos, hora, cruce,clima):  # Funcion para sacar el promedio de la precipitacion y la visibilidad
     contador = 0
     promedio_precipitacion = 0
     promedio_visibilidad = 0
     for i in range(len(Base_de_Datos)):
-        if hora == Base_de_Datos[i][0] and cruce == Base_de_Datos[i][2]:
+        if hora == Base_de_Datos[i][0] and cruce == Base_de_Datos[i][2] and clima == Base_de_Datos[i][8]:
             contador += 1
             promedio_precipitacion += Base_de_Datos[i][6]
             promedio_visibilidad += Base_de_Datos[i][7]
+    if contador ==  0:
+        return 0,0
     promedio_visibilidad = promedio_visibilidad / contador
     promedio_precipitacion = promedio_precipitacion / contador
     return promedio_visibilidad, promedio_precipitacion
@@ -178,7 +180,7 @@ def informe_futuro(Base_de_Datos, modelo, dia, hora_inicial, hora_final, cruce, 
     print(f"Informe del dia {dia} de {hora_inicial}:00 a {hora_final}:00 en {cruce}:")
     total = 0
     for hora in range(hora_inicial, hora_final + 1):
-        visibilidad, lluvia_normal = clima_adverso(Base_de_Datos, hora, cruce)
+        visibilidad, lluvia_normal = clima_adverso(Base_de_Datos, hora, cruce,clima)
         promedio_autos, promedio_velocidad = congestionAutos(Base_de_Datos, hora, cruce)
         exp = esperado(modelo, hora, dia, lluvia_normal, clima)
         if promedio_autos > 0 and exp > promedio_autos:
@@ -191,7 +193,7 @@ def informe_futuro(Base_de_Datos, modelo, dia, hora_inicial, hora_final, cruce, 
 def alertas(Base_de_Datos, modelo, desviacion, visibilidadCarretera, precipitacionCarretera, congestionCarretera, velocidadCarretera, horaCarretera, diaCarretera, cruceCarretera, climaCarretera):
     alerta = 0
     promedio_autos, promedio_velocidad = congestionAutos(Base_de_Datos, horaCarretera, cruceCarretera)
-    visibilidad, precipitacion = clima_adverso(Base_de_Datos, horaCarretera, cruceCarretera)
+    visibilidad, precipitacion = clima_adverso(Base_de_Datos, horaCarretera, cruceCarretera,climaCarretera)
 
     if visibilidadCarretera < visibilidad:
         alerta += 1
