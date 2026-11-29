@@ -138,7 +138,7 @@ def pedir_decimal(mensaje):
             return float(input(mensaje))
         except ValueError:
             print("Error: tiene que ser un número decimal.")
-            
+
 #Función encargada de validar que el dato sea mayor a cero, recibe el parámetro del dato, y si no es válido lo encierra en un bucle 
 def validar_Datos_Mayores_0(dato):#Cuando el dato es numerico y tiene que ser mayor o igual a 0
     while dato < 0:
@@ -546,15 +546,17 @@ def main():
                 mostrar_opciones(CLIMAS)
                 climaCarretera = pedir_entero("Que clima hay (0-6): ")
                 climaCarretera = validar_clima(climaCarretera, CLIMAS)
-                
+
                 opciones_visibilidad()
                 visibilidadCarretera = pedir_decimal("\nVisibilidad de la carretera en km (0 a 15 km): ")
                 visibilidadCarretera = validar_Rango(visibilidadCarretera, 0, 15)
 
-                opciones_lluvia()
-                precipitacionCarretera = pedir_decimal("\nLluvia en mm (0 a 50): ")
-                precipitacionCarretera = validar_Rango(precipitacionCarretera, 0, 50)
-                
+                if climaCarretera == 2 or climaCarretera == 3 or climaCarretera == 4 or climaCarretera == 5:
+                    opciones_lluvia()
+                    precipitacionCarretera = pedir_decimal("\nLluvia en mm (1 a 50): ")
+                    precipitacionCarretera = validar_Rango(precipitacionCarretera, 1, 50)
+                else:
+                    precipitacionCarretera = 0 # Debido a que el clima no es lluvioso
                 congestionCarretera = pedir_entero("\nNúmero de coches en la carretera (hora pico ronda 150, de madrugada ronda 20): ")
                 congestionCarretera = int(validar_Datos_Mayores_0(congestionCarretera))
 
