@@ -126,13 +126,19 @@ def mostrar_opciones(lista):#Muestra las opciones de valores como el clima y los
 #Función encargada de solicitar un entero, en vez de colocar un input normal, se ocupa esta función para evitar que truene el programa, cuando se coloca una cadena de texto en vez de un decimal.
 def pedir_entero(mensaje):
     while True:
+        try:
             return int(input(mensaje))
+        except ValueError:
+            print("Error: tiene que ser un número entero.")
 
 #Función encargada de solicitar un decimal, en vez de colocar un input normal, se ocupa esta función para evitar que truene el programa, cuando se coloca una cadena de texto en vez de un decimal.
 def pedir_decimal(mensaje):
     while True:
-        return float(input(mensaje))
-
+        try:
+            return float(input(mensaje))
+        except ValueError:
+            print("Error: tiene que ser un número decimal.")
+            
 #Función encargada de validar que el dato sea mayor a cero, recibe el parámetro del dato, y si no es válido lo encierra en un bucle 
 def validar_Datos_Mayores_0(dato):#Cuando el dato es numerico y tiene que ser mayor o igual a 0
     while dato < 0:
@@ -217,8 +223,8 @@ def esperado(modelo, hora, dia, lluvia, clima):#Funcion para predecir valores en
 
 
 ########################### Promedios y cosas ####################################
-#Función encargada de calcular el promedio de precipitación y de visibilidad, en base a la hora y el cruce
-#Parámetros: la base de datos, la hora ingresada y el cruce
+#Función encargada de calcular el promedio de precipitación y de visibilidad, en base a la hora,el cruce y el clima
+#Parámetros: la base de datos, la hora ingresada, el clima  y el cruce
 #Lógica: Con un for que no llama al valor sino al índice, ya que en este caso será más útil saber la posición.
 #Las filas que se toman en cuenta son únicamente en las que la hora, el cruce y el clima son iguales. 
 #Cuando se halla esa fila se suma a dos acumuladores(una para la precipitación y otros para la visibilidad), además cuando se halla la fila se actualiza un contador.
@@ -249,8 +255,7 @@ def clima_adverso(Base_de_Datos,hora,cruce,clima):#Funcion para sacar el promedi
 #Lógica: Con un for que no llama al valor sino al índice, ya que en este caso será más útil saber la posición.
 #Las filas que se toman en cuenta son únicamente en las que la hora, el cruce son iguales. 
 #Cuando se halla esa fila se suma a dos acumuladores(una para la velocidad y otro para el número de los auros), además cuando se halla la fila se actualiza un contador.
-#Si el contador es 0 se devuelve un 0,0 que indicara que dicho valor no existe. Si no es 0 se usa el contador para hallar el promedio.
-# #Qué se devuelve: El promedio de precipitación y visibilidad para esa hora y cruce.
+# #Qué se devuelve: El promedio de la velocidad y autos  para esa hora y cruce.
 def congestionAutos(Base_de_Datos,hora,cruce):#Funcion para sacar el promedio de la velocidad y autos
     promedio_autos = 0
     promedio_velocidad = 0
