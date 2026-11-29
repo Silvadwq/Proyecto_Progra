@@ -126,10 +126,7 @@ def mostrar_opciones(lista):#Muestra las opciones de valores como el clima y los
 #Función encargada de solicitar un entero, en vez de colocar un input normal, se ocupa esta función para evitar que truene el programa, cuando se coloca una cadena de texto en vez de un decimal.
 def pedir_entero(mensaje):
     while True:
-        try:
             return int(input(mensaje))
-        except ValueError:
-            print("Error: debes escribir un numero entero")
 
 #Función encargada de solicitar un decimal, en vez de colocar un input normal, se ocupa esta función para evitar que truene el programa, cuando se coloca una cadena de texto en vez de un decimal.
 def pedir_decimal(mensaje):
