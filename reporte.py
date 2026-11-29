@@ -266,6 +266,8 @@ def congestionAutos(Base_de_Datos,hora,cruce):#Funcion para sacar el promedio de
             promedio_autos += Base_de_Datos[i][3]
             promedio_velocidad += Base_de_Datos[i][4]
             contador += 1
+    if contador == 0:
+            return 0, 0
     #Calculamos los promedios
     promedio_velocidad = promedio_velocidad/contador
     promedio_autos = promedio_autos / contador
