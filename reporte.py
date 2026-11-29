@@ -551,7 +551,7 @@ def main():
                 visibilidadCarretera = pedir_decimal("\nVisibilidad de la carretera en km (0 a 15 km): ")
                 visibilidadCarretera = validar_Rango(visibilidadCarretera, 0, 15)
 
-                if climaCarretera == 2 or climaCarretera == 3 or climaCarretera == 4 or climaCarretera == 5:
+                if climaCarretera in ["Lluvia ligera", "Lluvia moderada", "Lluvia intensa", "Tormenta"]:
                     opciones_lluvia()
                     precipitacionCarretera = pedir_decimal("\nLluvia en mm (1 a 50): ")
                     precipitacionCarretera = validar_Rango(precipitacionCarretera, 1, 50)
